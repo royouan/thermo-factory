@@ -1,0 +1,102 @@
+{
+ "rules": {
+  "throughput_target": 0.88,
+  "max_nozzles_on": 1
+ },
+ "conditions": [
+  {
+   "name": "C1 normal, 22C",
+   "ambient_c": 22,
+   "seed": 11,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "C2 normal, 36C, oven door",
+   "ambient_c": 36,
+   "door_events": [
+    [
+     200,
+     260
+    ],
+    [
+     610,
+     650
+    ]
+   ],
+   "seed": 12,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "C3 fault L1, 15C",
+   "ambient_c": 15,
+   "fault_lane": 0,
+   "fault_onset_s": 150,
+   "fault_growth_s": 300,
+   "fault_severity": 3.5,
+   "seed": 13,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "C4 fault L2 by guard, 30C",
+   "ambient_c": 30,
+   "fault_lane": 1,
+   "fault_onset_s": 200,
+   "fault_growth_s": 250,
+   "fault_severity": 4.0,
+   "seed": 14,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "C5 fast fault L3, 36C",
+   "ambient_c": 36,
+   "fault_lane": 2,
+   "fault_onset_s": 60,
+   "fault_growth_s": 120,
+   "fault_severity": 4.0,
+   "seed": 15,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "C6 slow fault L2, 5C, -3C cam",
+   "ambient_c": 5,
+   "fault_lane": 1,
+   "fault_onset_s": 300,
+   "fault_growth_s": 400,
+   "fault_severity": 3.8,
+   "sensor_offset_c": -3.0,
+   "seed": 16,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "C7 normal, 37C, heavy L2, +3C cam",
+   "ambient_c": 37,
+   "load": [
+    1.0,
+    1.1,
+    1.0
+   ],
+   "sensor_offset_c": 3.0,
+   "seed": 17,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "C8 fault L1, -2C cam",
+   "ambient_c": 25,
+   "fault_lane": 0,
+   "fault_onset_s": 400,
+   "fault_growth_s": 200,
+   "fault_severity": 4.2,
+   "sensor_offset_c": -2.0,
+   "seed": 18,
+   "duration_s": 900,
+   "guard": true
+  }
+ ]
+}

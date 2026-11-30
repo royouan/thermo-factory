@@ -1,0 +1,8 @@
+# Private split: lives in the separate private repo, never in this one.
+private/
+# Local scratch and run outputs
+scratch/
+jobs/
+results*.jsonl
+__pycache__/
+*.pyc

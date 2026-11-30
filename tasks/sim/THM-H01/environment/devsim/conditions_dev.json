@@ -1,0 +1,44 @@
+{
+ "rules": {
+  "throughput_target": 0.88,
+  "max_nozzles_on": 1
+ },
+ "conditions": [
+  {
+   "name": "D1 normal, 33C, door",
+   "ambient_c": 33,
+   "door_events": [
+    [
+     300,
+     360
+    ]
+   ],
+   "seed": 921,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "D2 fault L2 by guard, 20C",
+   "ambient_c": 20,
+   "fault_lane": 1,
+   "fault_onset_s": 150,
+   "fault_growth_s": 300,
+   "fault_severity": 3.9,
+   "seed": 922,
+   "duration_s": 900,
+   "guard": true
+  },
+  {
+   "name": "D3 fault L1, 34C, +1.5C cam",
+   "ambient_c": 34,
+   "fault_lane": 0,
+   "fault_onset_s": 120,
+   "fault_growth_s": 180,
+   "fault_severity": 4.0,
+   "sensor_offset_c": 1.5,
+   "seed": 923,
+   "duration_s": 900,
+   "guard": true
+  }
+ ]
+}

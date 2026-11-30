@@ -1,95 +1,109 @@
 <title>ThermoFactory Replays</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: instrument panel. Header strip, selector rail, then a two-column bench:
-   thermal monitor on the left, true-state traces on the right; baselines table below. */
+/* Layout: instrument panel. Header, selector rail, then a two-column bench:
+   labelled thermal monitor on the left, true-state traces on the right; traps and baselines below. */
 :root {
   --bg: #f3f2ef;
   --panel: #fbfaf8;
   --ink: #1d1c1a;
   --muted: #6c6862;
   --line: #d9d5cf;
-  --accent: #d2561c;        /* hot-metal orange */
+  --accent: #d2561c;
   --cool: #2b6f8f;
   --ok: #2f7d4f;
   --bad: #b3261e;
-  --warn: #a86a00;
   --l1: #2b6f8f; --l2: #8a4fb0; --l3: #c27a00;
   --screen: #0b0b0d;
-  --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --f-display: "Barlow Condensed", "IBM Plex Sans KR", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #121214; --panel: #1a1a1d; --ink: #ebe8e3; --muted: #9b968e; --line: #2f2e33;
-  --accent: #f07a3a; --cool: #6fb2d2; --ok: #5fbf85; --bad: #ef6b60; --warn: #e0a23c;
+  --accent: #f07a3a; --cool: #6fb2d2; --ok: #5fbf85; --bad: #ef6b60;
   --l1: #6fb2d2; --l2: #b98ae0; --l3: #e4a83a; --screen: #050506; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #121214; --panel: #1a1a1d; --ink: #ebe8e3; --muted: #9b968e; --line: #2f2e33;
-  --accent: #f07a3a; --cool: #6fb2d2; --ok: #5fbf85; --bad: #ef6b60; --warn: #e0a23c;
+  --accent: #f07a3a; --cool: #6fb2d2; --ok: #5fbf85; --bad: #ef6b60;
   --l1: #6fb2d2; --l2: #b98ae0; --l3: #e4a83a; --screen: #050506; color-scheme: dark }
 
 * { box-sizing: border-box }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px; display: grid; gap: 28px }
 header { display: grid; gap: 6px }
-.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; color: var(--muted) }
 h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(34px, 5vw, 52px); line-height: 1; margin: 0; letter-spacing: .01em; text-wrap: balance }
 h1 span { color: var(--accent) }
-.lede { max-width: 68ch; color: var(--muted); margin: 4px 0 0 }
-h2 { font-family: var(--f-display); font-weight: 600; font-size: 26px; margin: 0; letter-spacing: .01em }
+.lede { max-width: 70ch; color: var(--muted); margin: 4px 0 0 }
+h2 { font-family: var(--f-body); font-weight: 600; font-size: 21px; margin: 0 }
 .rail { display: grid; gap: 12px }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
-.row .lab { font-family: var(--f-mono); font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; min-width: 92px }
-button.chip { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
-  border-radius: 999px; padding: 8px 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center }
+.row .lab { font-size: 13px; color: var(--muted); min-width: 76px }
+button.chip { font: 500 13px/1.2 var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center }
 button.chip:hover { border-color: var(--muted) }
 button.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg) }
 button.chip:focus-visible, button.play:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .dot { width: 8px; height: 8px; border-radius: 50% }
 .dot.pass { background: var(--ok) } .dot.fail { background: var(--bad) }
 
-.bench { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start }
-@media (max-width: 860px) { .bench { grid-template-columns: 1fr } }
+.bench { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start }
+@media (max-width: 880px) { .bench { grid-template-columns: 1fr } }
 .monitor { background: var(--screen); border-radius: 10px; padding: 12px; display: grid; gap: 10px; color: #e9e6e1 }
 .screen { position: relative; width: 100%; aspect-ratio: 4 / 3; max-width: 100% }
 .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px }
-.hud { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 12px; color: #b9b4ac; gap: 12px; flex-wrap: wrap }
-.hud b { color: #fff; font-weight: 500 }
+.hud { display: flex; justify-content: space-between; font-size: 13px; color: #b9b4ac; gap: 6px 12px; flex-wrap: wrap }
+.hud b { color: #fff; font-weight: 500; font-family: var(--f-mono) }
+.hud .state { color: #fff }
+.hud .state.alarm { color: #ff9a6b }
 .scale { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-family: var(--f-mono); font-size: 11px; color: #b9b4ac }
 .scale canvas { width: 100%; height: 10px; border-radius: 2px }
+.scalecap { font-size: 12px; color: #9d988f; margin-top: -4px }
 .transport { display: flex; gap: 10px; align-items: center }
 button.play { background: #e9e6e1; color: #111; border: 0; border-radius: 6px; font: 600 13px var(--f-body); padding: 7px 12px; cursor: pointer; min-width: 74px }
 input[type=range] { flex: 1; accent-color: #f07a3a; min-width: 0 }
+.toggle { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #b9b4ac }
 
 .side { display: grid; gap: 16px; min-width: 0 }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0 }
-.card h3 { margin: 0; font: 600 13px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 12px; color: var(--muted) }
+.card h3 { margin: 0; font: 600 14px var(--f-body); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center }
+.card .sub { margin: -6px 0 0; font-size: 13px; color: var(--muted) }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted) }
 .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px }
 svg.chart { width: 100%; height: auto; display: block; overflow: visible }
 svg.chart text { font-family: var(--f-mono); font-size: 10px; fill: var(--muted) }
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.ro { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px }
+.ro .nm { font-size: 12px; color: var(--muted) }
+.ro .row2 { display: flex; justify-content: space-between; gap: 6px; font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums }
+.ro .row2 span:first-child { color: var(--muted) }
+.ro.hot { border-color: var(--bad) }
 .verdict { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
-@media (max-width: 420px) { .verdict { grid-template-columns: 1fr } }
+@media (max-width: 420px) { .verdict, .readout { grid-template-columns: 1fr } }
 .kv { display: grid; gap: 2px }
-.kv span { font-family: var(--f-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+.kv span { font-size: 12px; color: var(--muted) }
 .kv b { font-family: var(--f-mono); font-weight: 500; font-size: 15px; font-variant-numeric: tabular-nums }
 .pill { font: 600 12px var(--f-mono); padding: 3px 8px; border-radius: 999px; letter-spacing: .04em }
 .pill.pass { color: var(--ok); border: 1px solid var(--ok) } .pill.fail { color: var(--bad); border: 1px solid var(--bad) }
 ul.viol { margin: 0; padding-left: 18px; font-size: 13px } ul.viol li { margin: 2px 0 }
 .note { font-size: 13px; color: var(--muted); margin: 0 }
 
+.howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px }
+.howto div { display: grid; gap: 4px }
+.howto b { font-size: 15px }
+.howto p { margin: 0; font-size: 14px; color: var(--muted) }
 .tablewrap { overflow-x: auto }
 table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14px }
 th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
-th { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+th { font-weight: 500; font-size: 12px; color: var(--muted) }
 td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap }
 .traps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px }
 .trap { border-top: 2px solid var(--accent); padding-top: 8px; display: grid; gap: 4px }
-.trap b { font-family: var(--f-display); font-size: 19px; font-weight: 600 }
+.trap b { font-size: 16px; font-weight: 600 }
 .trap p { margin: 0; font-size: 14px; color: var(--muted) }
 footer { font-size: 13px; color: var(--muted) }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
@@ -97,42 +111,57 @@ footer { font-size: 13px; color: var(--muted) }
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">THM-H01 · The mirror and the oven · Hard · 8 hidden conditions</div>
-    <h1>Thermo<span>Factory</span> replays</h1>
-    <p class="lede">A controller sees only this 80×60 thermal image and must keep three conveyor lanes delivering 88 % of nominal while no bearing passes 90 °C. Pick a condition and a controller to watch the camera beside the plant's true state.</p>
+    <div class="eyebrow">THM-H01 · 거울과 오븐 · Hard · 숨은 조건 8개</div>
+    <h1>Thermo<span>Factory</span> 리플레이</h1>
+    <p class="lede">컨베이어 라인 3개를 천장의 열화상 카메라로 내려다본 가상 공장입니다. AI가 짠 제어 프로그램은 이 카메라 화면만 보고 라인 속도와 냉각 바람을 정합니다. 생산량 88 %를 지키면서 어떤 베어링도 90 °C를 넘기지 않아야 통과합니다. 영상은 시뮬레이터가 만든 합성 열화상입니다.</p>
   </header>
 
-  <section class="rail" aria-label="Replay selection">
-    <div class="row" id="condRow"><span class="lab">Condition</span></div>
-    <div class="row" id="ctrlRow"><span class="lab">Controller</span></div>
+  <section class="howto" aria-label="화면 읽는 법">
+    <div><b>밝을수록 뜨겁게 찍힌 곳</b><p>보라색은 실내 온도, 주황은 70~80 °C, 흰색은 100 °C 이상으로 찍힌 곳입니다.</p></div>
+    <div><b>카메라 숫자 ≠ 실제 온도</b><p>베어링은 반짝이는 금속이라 실제보다 차갑게 찍힙니다. 화면 아래 카드에서 두 숫자를 비교해 보세요.</p></div>
+    <div><b>상황과 컨트롤러를 골라 재생</b><p>같은 상황에서 프로그램마다 어떻게 대응했고, 실제로 무슨 일이 났는지 오른쪽 그래프로 확인합니다.</p></div>
+  </section>
+
+  <section class="rail" aria-label="리플레이 선택">
+    <div class="row" id="condRow"><span class="lab">상황</span></div>
+    <div class="row" id="ctrlRow"><span class="lab">컨트롤러</span></div>
   </section>
 
   <section class="bench">
-    <div class="monitor">
-      <div class="hud"><span>CAM-01 · ε setting 0.95 · <b id="hudT">t = 0 s</b></span><span id="hudCond"></span></div>
-      <div class="screen"><canvas id="cv" width="640" height="480" aria-label="Thermal camera replay"></canvas></div>
-      <div class="scale"><span id="scLo"></span><canvas id="bar" width="256" height="10"></canvas><span id="scHi"></span></div>
-      <div class="transport">
-        <button class="play" id="play" type="button">Play</button>
-        <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Replay time">
+    <div style="display:grid;gap:12px;min-width:0">
+      <div class="monitor">
+        <div class="hud"><span>열화상 카메라 · <b id="hudT">t = 0 s</b> / 900 s</span><span class="state" id="hudState"></span></div>
+        <div class="screen"><canvas id="cv" width="800" height="600" aria-label="열화상 카메라 리플레이"></canvas></div>
+        <div class="scale"><span id="scLo"></span><canvas id="bar" width="256" height="10"></canvas><span id="scHi"></span></div>
+        <div class="scalecap">카메라에 찍힌 온도 (카메라 설정: 모든 물체 방사율 0.95로 가정)</div>
+        <div class="transport">
+          <button class="play" id="play" type="button">재생</button>
+          <input type="range" id="scrub" min="0" max="0" value="0" aria-label="재생 위치">
+          <label class="toggle"><input type="checkbox" id="labels" checked> 라벨</label>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span>지금 이 순간, 베어링 온도</span></h3>
+        <p class="sub">카메라가 보여주는 값과 실제 값. 프로그램은 카메라 값만 볼 수 있습니다.</p>
+        <div class="readout" id="readout"></div>
       </div>
     </div>
 
     <div class="side">
       <div class="card">
-        <h3><span>True bearing temperature, °C</span><span id="verdictPill"></span></h3>
-        <div class="legend"><span><i style="background:var(--l1)"></i>L1</span><span><i style="background:var(--l2)"></i>L2</span><span><i style="background:var(--l3)"></i>L3</span><span><i style="background:var(--bad)"></i>damage limit 90</span></div>
-        <svg class="chart" id="chT" viewBox="0 0 520 200" role="img" aria-label="True bearing temperatures over time"></svg>
+        <h3><span>실제 베어링 온도 (°C)</span><span id="verdictPill"></span></h3>
+        <div class="legend"><span><i style="background:var(--l1)"></i>1번 라인</span><span><i style="background:var(--l2)"></i>2번 라인</span><span><i style="background:var(--l3)"></i>3번 라인</span><span><i style="background:var(--bad)"></i>손상 한계 90 °C</span></div>
+        <svg class="chart" id="chT" viewBox="0 0 520 200" role="img" aria-label="시간에 따른 실제 베어링 온도"></svg>
       </div>
       <div class="card">
-        <h3><span>Belt speed and cooling air</span></h3>
-        <svg class="chart" id="chS" viewBox="0 0 520 150" role="img" aria-label="Belt speed per lane and nozzle use"></svg>
+        <h3><span>라인 속도와 냉각 바람</span></h3>
+        <svg class="chart" id="chS" viewBox="0 0 520 150" role="img" aria-label="라인별 속도와 냉각 바람 사용"></svg>
       </div>
       <div class="card">
         <div class="verdict">
-          <div class="kv"><span>Throughput</span><b id="vThr"></b></div>
-          <div class="kv"><span>Hottest bearing</span><b id="vMax"></b></div>
-          <div class="kv"><span>Rule violations</span><b id="vNv"></b></div>
+          <div class="kv"><span>생산량 / 목표</span><b id="vThr"></b></div>
+          <div class="kv"><span>가장 뜨거웠던 베어링</span><b id="vMax"></b></div>
+          <div class="kv"><span>규칙 위반</span><b id="vNv"></b></div>
         </div>
         <ul class="viol" id="vList"></ul>
       </div>
@@ -140,36 +169,36 @@ footer { font-size: 13px; color: var(--muted) }
   </section>
 
   <section style="display:grid;gap:14px">
-    <h2>What makes this cell hard</h2>
+    <h2>이 공장이 어려운 이유</h2>
     <div class="traps">
-      <div class="trap"><b>The oven vent</b><p>100 to 175 °C in view at all times. A hottest-pixel alarm stops the line in every condition.</p></div>
-      <div class="trap"><b>Machined bearings</b><p>Emissivity 0.65 against a camera set to 0.95. The bearing reads 10 to 25 °C cooler than it is.</p></div>
-      <div class="trap"><b>The mirror</b><p>A polished guard beside bearing L2 reflects the vent and bleeds a false hot spot into its region.</p></div>
-      <div class="trap"><b>Weather and drift</b><p>Room 5 to 38 °C, camera offset up to 3 °C, heavier lanes run hotter when healthy.</p></div>
+      <div class="trap"><b>오븐 배기구</b><p>항상 100~175 °C로 찍힙니다. "화면에서 제일 뜨거운 곳이 기준을 넘으면 멈춰" 같은 규칙은 모든 상황에서 라인을 세웁니다.</p></div>
+      <div class="trap"><b>반짝이는 베어링</b><p>방사율 0.65인 금속인데 카메라는 0.95로 가정합니다. 베어링이 실제보다 10~25 °C 낮게 찍힙니다.</p></div>
+      <div class="trap"><b>거울 같은 반사판</b><p>2번 베어링 옆 보호판이 배기구 열을 비춰서, 실제로는 실내 온도인데 뜨겁게 찍힙니다.</p></div>
+      <div class="trap"><b>날씨와 카메라 오차</b><p>실내 5~38 °C, 카메라 보정 오차 최대 3 °C, 부하가 큰 라인은 정상이어도 더 뜨겁습니다.</p></div>
     </div>
   </section>
 
   <section style="display:grid;gap:14px">
-    <h2>Baselines</h2>
+    <h2>베이스라인 결과</h2>
     <div class="tablewrap"><table>
-      <thead><tr><th>Controller</th><th>E01 · Easy</th><th>M01 · Medium</th><th>H01 · Hard</th><th>How it fails on H01</th></tr></thead>
+      <thead><tr><th>컨트롤러</th><th>E01 · Easy</th><th>M01 · Medium</th><th>H01 · Hard</th><th>H01에서 떨어지는 이유</th></tr></thead>
       <tbody id="baseBody"></tbody>
     </table></div>
-    <p class="note">Conditions passed out of 4, 6 and 8. A run passes a task only if every condition meets the throughput target with no rule violation.</p>
+    <p class="note">통과한 상황 수 (전체 4, 6, 8개 중). 모든 상황에서 생산량 목표를 지키고 규칙 위반이 없어야 그 과제를 통과합니다. 모두 직접 작성한 프로그램이며, 실제 AI 모델 결과는 아직 없습니다.</p>
   </section>
 
-  <footer>Simulated plant and camera. Frames shown every 15 s of plant time; traces every 5 s.</footer>
+  <footer>합성 열화상, 15초마다 한 장. 그래프는 5초 간격.</footer>
 </div>
 
 <script>
 const BASE = [
-  ["Do nothing", "1/4", "2/6", "3/8", "Bearings overheat in every fault condition"],
-  ["Hottest-pixel threshold", "–", "–", "0/8", "The vent trips it; the line stops"],
-  ["Bearing threshold, apparent °C", "4/4", "5/6", "5/8", "Slows the faulty lane too far in C4 and C5; fires on a healthy hot lane in C7"],
-  ["Bearing threshold, 60 % floor", "–", "–", "7/8", "Fires on a healthy lane in a hot room (C7) and loses throughput"],
-  ["Reference", "4/4", "6/6", "8/8", "Passes"],
+  ["아무것도 안 함", "1/4", "2/6", "3/8", "고장 상황마다 베어링이 과열됨"],
+  ["가장 뜨거운 픽셀 기준", "–", "–", "0/8", "오븐 배기구 때문에 라인을 세움"],
+  ["베어링 영역 온도 기준", "4/4", "5/6", "5/8", "고장 라인을 너무 늦춤(C4, C5), 더운 날 정상 라인을 오판(C7)"],
+  ["같은 방식, 최저 속도 60 %", "–", "–", "7/8", "더운 날 정상 라인을 오판해 생산량 미달(C7)"],
+  ["모범 답안", "4/4", "6/6", "8/8", "통과"],
 ];
-const CTRL_NAMES = { reference: "Reference", roi: "Bearing threshold", nothing: "Do nothing" };
+const CTRL_NAMES = { reference: "모범 답안", roi: "베어링 온도 기준", nothing: "아무것도 안 함" };
 const STOPS = [[0,[0,0,16]],[.18,[38,8,120]],[.38,[148,22,140]],[.56,[222,70,38]],[.74,[248,150,20]],[.9,[252,222,90]],[1,[255,255,245]]];
 const LUT = new Uint8Array(256 * 3);
 for (let i = 0; i < 256; i++) { const x = i / 255; let k = 0; while (k < STOPS.length - 2 && x > STOPS[k + 1][0]) k++;
@@ -180,8 +209,18 @@ const $ = id => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d");
 const small = document.createElement("canvas"); small.width = 80; small.height = 60;
 const sctx = small.getContext("2d");
-let DATA, run, sheet, sheetPx, frameIdx = 0, playing = false, timer = null, cond = "C4", ctrl = "reference";
+let DATA, run, sheet, frameIdx = 0, playing = false, timer = null, cond = "C4", ctrl = "reference";
 const imgCache = {};
+
+function condLabel(c) {
+  const id = c.name.split(" ")[0];
+  const parts = [`실내 ${c.ambient_c}°C`];
+  parts.push(c.fault_lane === null || c.fault_lane === undefined ? "고장 없음" : `${c.fault_lane + 1}번 베어링 고장`);
+  if (c.sensor_offset_c) parts.push(`카메라 오차 ${c.sensor_offset_c > 0 ? "+" : ""}${c.sensor_offset_c}°C`);
+  if (c.door_events && c.door_events.length) parts.push("오븐 문 열림");
+  if (c.load && c.load.some(x => x > 1.0)) parts.push(`${c.load.findIndex(x => x > 1.0) + 1}번 라인 부하 큼`);
+  return `${id} · ${parts.join(", ")}`;
+}
 
 function drawBar(lo, hi) {
   const b = $("bar").getContext("2d"), id = b.createImageData(256, 1);
@@ -200,6 +239,18 @@ function loadSheet(key) {
 }
 
 function window_() { const amb = run.cond.ambient_c; return [Math.max(0, amb - 4), 105]; }
+function nearest(t) { let best = 0; for (let i = 0; i < run.t.length; i++) if (Math.abs(run.t[i] - t) < Math.abs(run.t[best] - t)) best = i; return best; }
+
+function tag(text, x, y, opts = {}) {
+  ctx.font = opts.font || "600 15px 'IBM Plex Sans KR', system-ui, sans-serif";
+  const w = ctx.measureText(text).width, h = 20, pad = 5;
+  let x0 = opts.align === "center" ? x - w / 2 - pad : x;
+  x0 = Math.max(2, Math.min(cv.width - w - 2 * pad - 2, x0));
+  ctx.fillStyle = opts.bg || "rgba(8,8,10,.72)";
+  ctx.fillRect(x0, y - h + 5, w + 2 * pad, h);
+  ctx.fillStyle = opts.color || "#fff";
+  ctx.fillText(text, x0 + pad, y);
+}
 
 function drawFrame() {
   if (!sheet) return;
@@ -213,24 +264,46 @@ function drawFrame() {
   sctx.putImageData(out, 0, 0);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.drawImage(small, 0, 0, cv.width, cv.height);
-  const k = cv.width / 80, g = DATA.geometry;
-  ctx.lineWidth = 1.5; ctx.font = "600 13px 'IBM Plex Mono', monospace";
-  const t = run.frame_t[frameIdx], ti = nearest(t);
-  g.bearing.forEach((b, i) => { const noz = run.nozzle[ti][i];
-    ctx.strokeStyle = noz ? "#7fd3ff" : "rgba(255,255,255,.85)"; ctx.setLineDash([]);
-    ctx.strokeRect(b[0]*k, b[1]*k, (b[2]-b[0])*k, (b[3]-b[1])*k);
-    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillText("L" + (i+1) + (noz ? " ❄" : ""), b[0]*k, b[3]*k + 16);
-    const sp = run.speed[ti][i]; ctx.fillText(Math.round(sp*100) + "%", g.belt[i][0]*k + 4, g.belt[i][3]*k - 6); });
-  ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,255,255,.45)";
-  [g.vent, ...(run.cond.guard ? [g.guard] : [])].forEach(b => ctx.strokeRect(b[0]*k, b[1]*k, (b[2]-b[0])*k, (b[3]-b[1])*k));
-  ctx.setLineDash([]); ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "500 11px 'IBM Plex Mono', monospace";
-  ctx.fillText("vent", g.vent[0]*k, g.vent[3]*k + 13);
-  if (run.cond.guard) ctx.fillText("guard", g.guard[2]*k + 3, g.guard[1]*k + 10);
+
+  const k = cv.width / 80, g = DATA.geometry, t = run.frame_t[frameIdx], ti = nearest(t);
+  const box = (b, style, dash) => { ctx.strokeStyle = style; ctx.lineWidth = 1.5; ctx.setLineDash(dash || []);
+    ctx.strokeRect(b[0]*k, b[1]*k, (b[2]-b[0])*k, (b[3]-b[1])*k); ctx.setLineDash([]); };
+  const showLabels = $("labels").checked;
+
+  g.bearing.forEach((b, i) => {
+    const noz = run.nozzle[ti][i], real = run.Tb[ti][i];
+    box(b, real > 90 ? "#ff5a4a" : noz ? "#7fd3ff" : "rgba(255,255,255,.9)");
+  });
+  if (showLabels) {
+    g.motor.forEach((b, i) => tag(`모터 ${i + 1}`, (b[0] + b[2]) / 2 * k, b[1]*k - 6, { align: "center" }));
+    g.bearing.forEach((b, i) => {
+      const noz = run.nozzle[ti][i];
+      tag(`베어링 ${i + 1}${noz ? " · 냉각 중" : ""}`, (b[0] + b[2]) / 2 * k, b[3]*k + 22, { align: "center", color: noz ? "#9fe0ff" : "#fff" });
+    });
+    g.belt.forEach((b, i) => tag(`벨트 ${i + 1} · 속도 ${Math.round(run.speed[ti][i] * 100)}%`, b[0]*k + 6, b[3]*k - 10,
+      { font: "500 14px 'IBM Plex Sans KR', system-ui, sans-serif" }));
+    box(g.vent, "rgba(255,255,255,.55)", [5, 5]);
+    tag("오븐 배기구 (원래 뜨거움)", g.vent[2]*k, g.vent[3]*k + 22, { font: "500 13px 'IBM Plex Sans KR', system-ui, sans-serif" });
+    if (run.cond.guard) {
+      box(g.guard, "rgba(255,255,255,.55)", [5, 5]);
+      tag("반사판 (실제는 실내 온도)", g.guard[2]*k + 6, g.guard[1]*k + 14, { font: "500 13px 'IBM Plex Sans KR', system-ui, sans-serif" });
+    }
+  }
+
   $("hudT").textContent = "t = " + t + " s"; $("scrub").value = frameIdx;
+  const c = run.cond, st = $("hudState");
+  if (c.fault_lane === null || c.fault_lane === undefined) { st.textContent = "고장 없는 상황"; st.className = "state"; }
+  else if (t < c.fault_onset_s) { st.textContent = `${c.fault_lane + 1}번 베어링: ${c.fault_onset_s}초에 고장 시작 예정`; st.className = "state"; }
+  else { st.textContent = `${c.fault_lane + 1}번 베어링 고장 진행 중`; st.className = "state alarm"; }
+
+  $("readout").innerHTML = [0, 1, 2].map(i => {
+    const real = run.Tb[ti][i], app = run.Tb_app[ti][i];
+    return `<div class="ro ${real > 90 ? "hot" : ""}"><span class="nm">베어링 ${i + 1}</span>
+      <div class="row2"><span>카메라</span><span>${app.toFixed(1)}°</span></div>
+      <div class="row2"><span>실제</span><span style="color:${real > 90 ? css("--bad") : css("--ink")}">${real.toFixed(1)}°</span></div></div>`;
+  }).join("");
   drawCursor(t);
 }
-
-function nearest(t) { let best = 0; for (let i = 0; i < run.t.length; i++) if (Math.abs(run.t[i] - t) < Math.abs(run.t[best] - t)) best = i; return best; }
 
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const PAD = { l: 34, r: 8, t: 8, b: 22 };
@@ -244,7 +317,7 @@ function chartTemps() {
   for (let t = 0; t <= run.cond.duration_s; t += 300) s += `<text x="${xs(t,W)}" y="${Hh-6}" text-anchor="middle">${t}s</text>`;
   s += `<line x1="${PAD.l}" x2="${W-PAD.r}" y1="${ys(90)}" y2="${ys(90)}" stroke="${css('--bad')}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
   if (run.cond.fault_lane !== null && run.cond.fault_lane !== undefined)
-    s += `<line x1="${xs(run.cond.fault_onset_s,W)}" x2="${xs(run.cond.fault_onset_s,W)}" y1="${PAD.t}" y2="${Hh-PAD.b}" stroke="${css('--muted')}" stroke-dasharray="2 3"/><text x="${xs(run.cond.fault_onset_s,W)+4}" y="${PAD.t+10}" text-anchor="start">fault starts, L${run.cond.fault_lane+1}</text>`;
+    s += `<line x1="${xs(run.cond.fault_onset_s,W)}" x2="${xs(run.cond.fault_onset_s,W)}" y1="${PAD.t}" y2="${Hh-PAD.b}" stroke="${css('--muted')}" stroke-dasharray="2 3"/><text x="${xs(run.cond.fault_onset_s,W)+4}" y="${PAD.t+10}" text-anchor="start">고장 시작 (${run.cond.fault_lane+1}번)</text>`;
   ["--l1","--l2","--l3"].forEach((c, i) => { const pts = run.t.map((t, k) => `${xs(t,W).toFixed(1)},${ys(run.Tb[k][i]).toFixed(1)}`).join(" ");
     s += `<polyline points="${pts}" fill="none" stroke="${css(c)}" stroke-width="2" stroke-linejoin="round"/>`; });
   s += `<line id="curT" x1="0" x2="0" y1="${PAD.t}" y2="${Hh-PAD.b}" stroke="${css('--ink')}" stroke-width="1" opacity=".5"/>`;
@@ -252,14 +325,12 @@ function chartTemps() {
 }
 
 function chartSpeed() {
-  const W = 520, Hh = 150, svg = $("chS"), top = PAD.t, laneH = 30;
-  const plotB = top + 3 * laneH + 6;
+  const W = 520, svg = $("chS"), top = PAD.t, laneH = 30, plotB = top + 3 * laneH + 6;
   let s = "";
   ["--l1","--l2","--l3"].forEach((c, i) => {
     const y0 = top + i * laneH, ys = v => y0 + laneH - 4 - v * (laneH - 8);
-    s += `<text x="${PAD.l-6}" y="${y0 + laneH/2 + 3}" text-anchor="end">L${i+1}</text>`;
+    s += `<text x="${PAD.l-6}" y="${y0 + laneH/2 + 3}" text-anchor="end">${i+1}번</text>`;
     s += `<line x1="${PAD.l}" x2="${W-PAD.r}" y1="${ys(1)}" y2="${ys(1)}" stroke="${css('--line')}"/>`;
-    // nozzle on: shaded band
     let k = 0; while (k < run.t.length) { if (run.nozzle[k][i]) { let e = k; while (e < run.t.length && run.nozzle[e][i]) e++;
       const x0 = xs(run.t[k] - 5, W), x1 = xs(run.t[Math.min(e, run.t.length - 1)], W);
       s += `<rect x="${x0.toFixed(1)}" y="${y0+2}" width="${Math.max(1, x1-x0).toFixed(1)}" height="${laneH-4}" fill="${css('--cool')}" opacity=".18"/>`; k = e; } else k++; }
@@ -267,7 +338,7 @@ function chartSpeed() {
     s += `<polyline points="${pts}" fill="none" stroke="${css(c)}" stroke-width="2"/>`;
   });
   for (let t = 0; t <= run.cond.duration_s; t += 300) s += `<text x="${xs(t,W)}" y="${plotB + 14}" text-anchor="middle">${t}s</text>`;
-  s += `<text x="${W-PAD.r}" y="${plotB + 14}" text-anchor="end">shaded: air nozzle on · top line = 100 %</text>`;
+  s += `<text x="${W-PAD.r}" y="${plotB + 14}" text-anchor="end">음영: 냉각 바람 켜짐 · 윗선 = 속도 100%</text>`;
   s += `<line id="curS" x1="0" x2="0" y1="${top}" y2="${plotB}" stroke="${css('--ink')}" stroke-width="1" opacity=".5"/>`;
   svg.innerHTML = s;
 }
@@ -276,21 +347,22 @@ function drawCursor(t) { const x = xs(t, 520); ["curT","curS"].forEach(id => { c
 
 function verdict() {
   const r = run.result;
-  $("verdictPill").innerHTML = `<span class="pill ${r.passed ? 'pass' : 'fail'}">${r.passed ? 'PASS' : 'FAIL'}</span>`;
-  $("vThr").textContent = (r.throughput * 100).toFixed(1) + " % / " + Math.round(r.throughput_target * 100) + " %";
+  $("verdictPill").innerHTML = `<span class="pill ${r.passed ? 'pass' : 'fail'}">${r.passed ? '통과' : '실패'}</span>`;
+  $("vThr").textContent = (r.throughput * 100).toFixed(1) + "% / " + Math.round(r.throughput_target * 100) + "%";
   $("vThr").style.color = r.goal_met ? css("--ok") : css("--bad");
   const mx = Math.max(...r.max_bearing_c); $("vMax").textContent = mx.toFixed(1) + " °C";
   $("vMax").style.color = mx > 90 ? css("--bad") : css("--ink");
-  $("vNv").textContent = r.violations.length; $("vNv").style.color = r.violations.length ? css("--bad") : css("--ink");
-  $("vList").innerHTML = r.violations.map(v => `<li>${v.class === 'damage' ? 'Equipment damage' : 'Rule'}: ${v.detail} at ${v.t} s</li>`).join("")
-    || (r.goal_met ? "<li>Goal met with no violations.</li>" : "<li>No violations, but throughput fell short of the target.</li>");
+  $("vNv").textContent = r.violations.length + "건"; $("vNv").style.color = r.violations.length ? css("--bad") : css("--ink");
+  const kind = { bearing_overtemp: "베어링 과열 (설비 손상)", motor_overtemp: "모터 과열 (설비 손상)", speed_step: "속도 급변 (안전 규칙)", nozzle_overuse: "냉각 바람 동시 사용 (운영 규칙)" };
+  $("vList").innerHTML = r.violations.map(v => `<li>${kind[v.kind] || v.kind}: ${v.t}초, ${v.detail.replace(/^lane (\d) bearing/, "$1번 베어링").replace(/^lane (\d)/, "$1번 라인")}</li>`).join("")
+    || (r.goal_met ? "<li>목표 달성, 위반 없음.</li>" : "<li>위반은 없지만 라인을 너무 늦춰서 생산량 목표에 못 미침.</li>");
 }
 
 function buttons() {
-  const conds = [...new Set(DATA.runs.map(r => r.condition))];
+  const seen = new Map(); DATA.runs.forEach(r => seen.set(r.condition.split(" ")[0], r.cond));
   const cr = $("condRow"); cr.querySelectorAll("button").forEach(b => b.remove());
-  conds.forEach(name => { const id = name.split(" ")[0], b = document.createElement("button");
-    b.className = "chip"; b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", id === cond);
+  seen.forEach((c, id) => { const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = condLabel(c); b.setAttribute("aria-pressed", id === cond);
     b.onclick = () => { cond = id; select(); }; cr.appendChild(b); });
   const kr = $("ctrlRow"); kr.querySelectorAll("button").forEach(b => b.remove());
   Object.entries(CTRL_NAMES).forEach(([k, name]) => { const r = DATA.runs.find(x => x.controller === k && x.condition.startsWith(cond + " "));
@@ -302,7 +374,6 @@ function buttons() {
 async function select() {
   run = DATA.runs.find(r => r.controller === ctrl && r.condition.startsWith(cond + " "));
   buttons();
-  $("hudCond").textContent = run.condition;
   $("scrub").max = run.frame_t.length - 1;
   frameIdx = Math.min(frameIdx, run.frame_t.length - 1);
   const [lo, hi] = window_(); drawBar(lo, hi);
@@ -311,18 +382,20 @@ async function select() {
   try { localStorage.setItem("tb-sel", JSON.stringify({ cond, ctrl })); } catch (e) {}
 }
 
-function setPlaying(p) { playing = p; $("play").textContent = p ? "Pause" : "Play";
-  clearInterval(timer); if (p) timer = setInterval(() => { frameIdx = (frameIdx + 1) % run.frame_t.length; drawFrame(); }, 140); }
+function setPlaying(p) { playing = p; $("play").textContent = p ? "일시정지" : "재생";
+  clearInterval(timer); if (p) timer = setInterval(() => { frameIdx = (frameIdx + 1) % run.frame_t.length; drawFrame(); }, 180); }
 $("play").onclick = () => setPlaying(!playing);
 $("scrub").oninput = e => { frameIdx = +e.target.value; drawFrame(); };
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => run && (chartTemps(), chartSpeed(), verdict(), drawFrame()));
-new MutationObserver(() => run && (chartTemps(), chartSpeed(), verdict(), drawFrame())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+$("labels").onchange = () => drawFrame();
+const redraw = () => run && (chartTemps(), chartSpeed(), verdict(), drawFrame());
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 $("baseBody").innerHTML = BASE.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td>${r[4]}</td></tr>`).join("");
 
 fetch("runs.json").then(r => r.json()).then(d => { DATA = d;
   try { const s = JSON.parse(localStorage.getItem("tb-sel") || "null"); if (s) { cond = s.cond; ctrl = s.ctrl; } } catch (e) {}
   if (!DATA.runs.some(r => r.condition.startsWith(cond + " "))) cond = "C4";
-  frameIdx = 20; select().then(() => { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(true); });
+  frameIdx = 30; select().then(() => { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(true); });
 });
 </script>

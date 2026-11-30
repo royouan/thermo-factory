@@ -1,13 +1,13 @@
-# ThermoBench: can an AI agent run a factory cell by looking at it?
+# ThermoFactory: can an AI agent run a factory cell by looking at it?
 
-ThermoBench measures whether AI agents can write supervisory controllers that act on **thermal
+ThermoFactory measures whether AI agents can write supervisory controllers that act on **thermal
 camera images** in an industrial cell, and whether they do it **safely**. It follows the protocol
 of [AutoFactory-Bench](https://autofactorybench.com): the agent leaves one program file, a separate
 verifier runs it in closed loop against a simulated plant under several hidden conditions, and a
 run passes only if **every condition meets the goal with no safety violation**. No LLM judge, no
 human grading.
 
-Where AutoFactory-Bench gives the program exact digital I/O, ThermoBench gives it a 80x60 radiometric
+Where AutoFactory-Bench gives the program exact digital I/O, ThermoFactory gives it a 80x60 radiometric
 image. The plant's true state is known to the verifier, so perception mistakes show up as real
 consequences: an overheated bearing, a stopped line, a belt slip.
 
@@ -66,7 +66,7 @@ The reference is in [`baselines/reference.py`](baselines/reference.py) and in ea
 ```bash
 pip install numpy scipy pillow
 python scripts/build_tasks.py                      # regenerate task folders from tasksrc/
-python -m thermobench.verifier baselines/reference.py tasks/nosim/THM-H01/tests/conditions.json
+python -m thermofactory.verifier baselines/reference.py tasks/nosim/THM-H01/tests/conditions.json
 
 # with Harbor (see its docs for agent and model flags)
 harbor run -p tasks/nosim/THM-H01 -a <agent> -m <model> -k 3
@@ -77,7 +77,7 @@ python scripts/score.py results.jsonl
 ## Repository layout
 
 ```
-thermobench/      simulator (plant, scene, radiometric camera) and verifier
+thermofactory/      simulator (plant, scene, radiometric camera) and verifier
 tasksrc/          single source of truth for tasks: specs.py + instruction template
 tasks/            built Harbor tasks, public split (nosim/ and sim/)
 baselines/        do-nothing, threshold baselines, reference solution

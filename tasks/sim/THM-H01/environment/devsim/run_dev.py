@@ -3,7 +3,7 @@ import argparse, json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from thermobench.verifier import conditions_from_json, verify  # noqa: E402
+from thermofactory.verifier import conditions_from_json, verify  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("controller", nargs="?", default="/app/controller.py")

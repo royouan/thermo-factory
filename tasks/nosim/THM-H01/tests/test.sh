@@ -2,7 +2,7 @@
 # Harbor verifier: grade /app/controller.py against the hidden conditions.
 mkdir -p /logs/verifier
 cd /tests
-python3 -m thermobench.verifier /app/controller.py /tests/conditions.json \
+python3 -m thermofactory.verifier /app/controller.py /tests/conditions.json \
     --out /logs/verifier/reward.json --replay /logs/verifier/replay.json
 python3 - <<'EOF'
 import json

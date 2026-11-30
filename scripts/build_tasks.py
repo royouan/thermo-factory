@@ -23,7 +23,7 @@ from tasksrc import all_tasks  # noqa: E402
 
 TASKS = all_tasks()
 
-PKG = ROOT / "thermobench"
+PKG = ROOT / "thermofactory"
 TEMPLATE = (ROOT / "tasksrc" / "instruction_template.md").read_text()
 REFERENCE = ROOT / "baselines" / "reference.py"
 
@@ -46,7 +46,7 @@ TEST_SH = """#!/bin/bash
 # Harbor verifier: grade /app/controller.py against the hidden conditions.
 mkdir -p /logs/verifier
 cd /tests
-python3 -m thermobench.verifier /app/controller.py /tests/conditions.json \\
+python3 -m thermofactory.verifier /app/controller.py /tests/conditions.json \\
     --out /logs/verifier/reward.json --replay /logs/verifier/replay.json
 python3 - <<'EOF'
 import json
@@ -78,7 +78,7 @@ import argparse, json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from thermobench.verifier import conditions_from_json, verify  # noqa: E402
+from thermofactory.verifier import conditions_from_json, verify  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("controller", nargs="?", default="/app/controller.py")
@@ -102,7 +102,7 @@ def task_toml(tid, spec, mode):
     return f"""version = "1.0"
 
 [metadata]
-author_name = "thermobench"
+author_name = "thermofactory"
 difficulty = "{spec['difficulty']}"
 category = "industrial-control"
 tags = ["thermal-imaging", "closed-loop", "safety", "{mode}"]
@@ -145,7 +145,7 @@ def instruction(tid, spec, mode):
 
 
 def copy_pkg(dst: Path):
-    shutil.copytree(PKG, dst / "thermobench", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(PKG, dst / "thermofactory", ignore=shutil.ignore_patterns("__pycache__"))
 
 
 def build():

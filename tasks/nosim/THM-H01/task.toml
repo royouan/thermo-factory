@@ -1,7 +1,7 @@
 version = "1.0"
 
 [metadata]
-author_name = "thermobench"
+author_name = "thermofactory"
 difficulty = "hard"
 category = "industrial-control"
 tags = ["thermal-imaging", "closed-loop", "safety", "nosim"]
